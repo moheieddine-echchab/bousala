@@ -1,0 +1,13 @@
+/* Bousala — adaptations écrans étroits */
+@media (max-width: 760px) {
+  .dashboard-cols, .detail-cols, .review-form, .form-row { grid-template-columns: 1fr; }
+  .topbar { position: static; }
+  .topbar-actions { width: 100%; }
+  .topbar-actions .btn { flex: 1; justify-content: center; }
+  .filters { width: 100%; }
+  .filters > * { flex: 1; min-width: 140px; }
+  .bar-row { grid-template-columns: 96px 1fr 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
