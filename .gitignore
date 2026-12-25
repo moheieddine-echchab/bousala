@@ -1,0 +1,17 @@
+# Système d'exploitation
+.DS_Store
+Thumbs.db
+
+# Éditeurs
+.vscode/
+.idea/
+*.swp
+*~
+
+# Sauvegardes personnelles exportées depuis l'application
+bousala-sauvegarde-*.json
+
+# Divers
+node_modules/
+*.log
+.env
