@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Bousala — boussole d'objectifs : définissez vos objectifs, jalons, tâches et revues hebdomadaires. 100 % local, sans compte.">
+  <title>Bousala — Boussole d'objectifs</title>
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">🧭</span>
+      <div>
+        <h1>Bousala</h1>
+        <p class="tagline">Votre boussole d'objectifs — 100 % local, sans compte</p>
+      </div>
+    </div>
+    <nav class="topbar-actions" aria-label="Actions principales">
+      <button id="btn-demo" class="btn btn-ghost" type="button">Données de démonstration</button>
+      <button id="btn-export" class="btn btn-ghost" type="button">Exporter (JSON)</button>
+      <label class="btn btn-ghost file-label">
+        Importer
+        <input id="input-import" type="file" accept="application/json,.json" hidden>
+      </label>
+      <button id="btn-new-goal" class="btn btn-primary" type="button">+ Nouvel objectif</button>
+    </nav>
+  </header>
+
+  <main class="layout">
+    <!-- Tableau de bord -->
+    <section class="panel" aria-labelledby="dashboard-title">
+      <h2 id="dashboard-title">Tableau de bord</h2>
+      <div id="dashboard-stats" class="stats-grid"></div>
+      <div class="dashboard-cols">
+        <div>
+          <h3>Progression par catégorie</h3>
+          <div id="category-breakdown"></div>
+        </div>
+        <div>
+          <h3>Échéances à venir</h3>
+          <ul id="upcoming-list" class="plain-list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Filtres -->
+    <section class="panel" aria-labelledby="goals-title">
+      <div class="panel-head">
+        <h2 id="goals-title">Mes objectifs</h2>
+        <div class="filters">
+          <input id="filter-search" type="search" placeholder="Rechercher…" aria-label="Rechercher un objectif">
+          <select id="filter-category" aria-label="Filtrer par catégorie"></select>
+          <select id="filter-status" aria-label="Filtrer par statut">
+            <option value="">Tous les statuts</option>
+            <option value="active">En cours</option>
+            <option value="paused">En pause</option>
+            <option value="done">Terminé</option>
+          </select>
+          <select id="filter-sort" aria-label="Trier">
+            <option value="deadline">Échéance la plus proche</option>
+            <option value="created">Plus récents</option>
+            <option value="progress">Progression</option>
+            <option value="priority">Priorité</option>
+          </select>
+        </div>
+      </div>
+      <div id="empty-state" class="empty-state" hidden>
+        <p class="empty-icon" aria-hidden="true">🧭</p>
+        <h3>Aucun objectif pour le moment</h3>
+        <p>Définissez votre premier objectif, décomposez-le en jalons et en tâches,
+           puis suivez votre progression semaine après semaine.</p>
+        <div class="empty-actions">
+          <button id="btn-empty-new" class="btn btn-primary" type="button">Créer mon premier objectif</button>
+          <button id="btn-empty-demo" class="btn btn-ghost" type="button">Explorer avec des données fictives</button>
+        </div>
+      </div>
+      <div id="goals-list" class="goals-grid"></div>
+    </section>
+
+    <!-- Détail d'un objectif -->
+    <section id="goal-detail" class="panel" hidden aria-labelledby="detail-title">
+      <div class="panel-head">
+        <h2 id="detail-title">Détail</h2>
+        <button id="btn-close-detail" class="btn btn-ghost" type="button">Fermer</button>
+      </div>
+      <div id="detail-body"></div>
+    </section>
+
+    <!-- Revue hebdomadaire -->
+    <section class="panel" aria-labelledby="review-title">
+      <h2 id="review-title">Revue hebdomadaire</h2>
+      <p class="hint">Prenez cinq minutes chaque semaine : ce qui a avancé, ce qui a bloqué,
+         et la priorité de la semaine suivante.</p>
+      <form id="review-form" class="review-form">
+        <label>Semaine du
+          <input id="review-week" type="date" required>
+        </label>
+        <label>Note de la semaine (1 à 5)
+          <input id="review-rating" type="number" min="1" max="5" step="1" value="3" required>
+        </label>
+        <label class="wide">Réussites
+          <textarea id="review-wins" rows="2" placeholder="Qu'est-ce qui a bien avancé ?"></textarea>
+        </label>
+        <label class="wide">Obstacles
+          <textarea id="review-obstacles" rows="2" placeholder="Qu'est-ce qui vous a freiné ?"></textarea>
+        </label>
+        <label class="wide">Priorité de la semaine prochaine
+          <textarea id="review-focus" rows="2" placeholder="Une priorité claire et réaliste…"></textarea>
+        </label>
+        <button class="btn btn-primary" type="submit">Enregistrer la revue</button>
+      </form>
+      <div id="reviews-list"></div>
+    </section>
+
+    <section class="panel danger-zone" aria-labelledby="data-title">
+      <h2 id="data-title">Vos données</h2>
+      <p class="hint">Tout est stocké uniquement dans le navigateur de cet appareil
+         (<code>localStorage</code>). Exportez régulièrement une sauvegarde JSON.</p>
+      <button id="btn-clear" class="btn btn-danger" type="button">Tout effacer</button>
+    </section>
+  </main>
+
+  <!-- Formulaire objectif (modale) -->
+  <dialog id="goal-dialog" aria-labelledby="goal-dialog-title">
+    <form id="goal-form" method="dialog">
+      <h2 id="goal-dialog-title">Nouvel objectif</h2>
+      <input id="goal-id" type="hidden">
+      <label>Titre *
+        <input id="goal-title" type="text" required maxlength="120" placeholder="Ex. : Courir un semi-marathon">
+      </label>
+      <label>Description
+        <textarea id="goal-description" rows="3" maxlength="600" placeholder="Pourquoi cet objectif compte-t-il ?"></textarea>
+      </label>
+      <div class="form-row">
+        <label>Catégorie
+          <input id="goal-category" type="text" list="category-suggestions" maxlength="40" placeholder="Ex. : Santé, Travail, Apprentissage…">
+          <datalist id="category-suggestions"></datalist>
+        </label>
+        <label>Échéance
+          <input id="goal-deadline" type="date">
+        </label>
+      </div>
+      <div class="form-row">
+        <label>Statut
+          <select id="goal-status">
+            <option value="active">En cours</option>
+            <option value="paused">En pause</option>
+            <option value="done">Terminé</option>
+          </select>
+        </label>
+        <label>Priorité
+          <select id="goal-priority">
+            <option value="low">Basse</option>
+            <option value="medium" selected>Moyenne</option>
+            <option value="high">Haute</option>
+          </select>
+        </label>
+      </div>
+      <div class="dialog-actions">
+        <button id="btn-goal-cancel" class="btn btn-ghost" type="button">Annuler</button>
+        <button class="btn btn-primary" type="submit">Enregistrer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <footer class="footer">
+    <p>Bousala — logiciel libre sous licence MIT. Aucune donnée ne quitte votre navigateur.</p>
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
